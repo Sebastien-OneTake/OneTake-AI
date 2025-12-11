@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OneTake AI · Built on Google Cloud</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 0% 0%, #22d3ee33 0, transparent 40%),
+                     radial-gradient(circle at 100% 100%, #8b5cf633 0, transparent 45%),
+                     linear-gradient(135deg, #020617 0%, #020617 40%, #020617 100%);
+      --glass-bg: rgba(15,23,42,0.55);
+      --glass-border: rgba(148,163,184,0.45);
+      --accent: #22d3ee;
+      --accent-soft: rgba(34,211,238,0.18);
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --shadow-strong: 0 24px 80px rgba(15,23,42,0.95);
+      --radius-xl: 24px;
+      --blur: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 24px auto 40px;
+      padding: 16px;
+    }
+
+    /* Glassy wrapper */
+    .shell {
+      border-radius: 32px;
+      padding: 24px 28px 32px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.90), rgba(15,23,42,0.80));
+      border: 1px solid rgba(148,163,184,0.35);
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,0.9),
+        0 26px 80px rgba(0,0,0,0.85);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shell::before,
+    .shell::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(32px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .shell::before {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(34,211,238,0.65), transparent 65%);
+      top: -120px;
+      right: -60px;
+    }
+
+    .shell::after {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(129,140,248,0.70), transparent 65%);
+      bottom: -110px;
+      left: -40px;
+    }
+
+    /* Top nav */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 20% 20%, #e0f2fe, #22d3ee);
+      box-shadow: 0 10px 25px rgba(34,211,238,0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 2px 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(15,23,42,0.45);
+      background: linear-gradient(145deg, rgba(15,23,42,0.15), rgba(15,23,42,0.60));
+    }
+
+    .brand-title {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+    }
+
+    .badge-cloud {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: linear-gradient(135deg, rgba(15,23,42,0.8), rgba(15,23,42,0.4));
+      box-shadow: 0 10px 32px rgba(15,23,42,0.9);
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .badge-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(34,211,238,0.40);
+    }
+
+    /* Hero layout */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.1fr);
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 26px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-main {
+      padding: 22px 22px 20px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, rgba(15,23,42,0.80), rgba(15,23,42,0.64));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(var(--blur)) saturate(150%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(150%);
+      box-shadow: var(--shadow-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0 0, rgba(34,211,238,0.14), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    h1 span {
+      background: linear-gradient(120deg, #e0f2fe, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 0.96rem;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+      max-width: 36rem;
+    }
+
+    .hero-sub-zh {
+      font-size: 0.80rem;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.85rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22d3ee, #38bdf8);
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow:
+        0 0 0 1px rgba(15,23,42,0.85),
+        0 18px 45px rgba(34,211,238,0.50);
+    }
+
+    .btn-ghost {
+      background: linear-gradient(135deg, rgba(15,23,42,0.70), rgba(15,23,42,0.35));
+      color: var(--text-main);
+      border-color: rgba(148,163,184,0.7);
+      box-shadow: 0 12px 30px rgba(15,23,42,0.85);
+    }
+
+    .btn span.icon {
+      font-size: 1.1rem;
+    }
+
+    .hero-metas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      background: radial-gradient(circle at 0 0, rgba(148,163,184,0.14), transparent 60%);
+    }
+
+    /* Right panel: “dashboard card” */
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-card {
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(var(--blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+      box-shadow: var(--shadow-strong);
+      padding: 16px 16px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+                  rgba(148,163,184,0.16),
+                  transparent 40%,
+                  rgba(15,23,42,0.9));
+      mix-blend-mode: screen;
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5f5;
+    }
+
+    .dot-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.7);
+    }
+
+    .dot-accent {
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(34,211,238,0.35);
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      flex: 1 1 90px;
+      padding: 8px 9px;
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.45);
+      background: radial-gradient(circle at 0 0, rgba(34,211,238,0.12), rgba(15,23,42,0.9));
+      font-size: 0.75rem;
+    }
+
+    .metric-label {
+      color: #9ca3af;
+      font-size: 0.7rem;
+    }
+
+    .metric-value {
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: #e5e7eb;
+    }
+
+    /* Content sections */
+    .section-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr);
+      gap: 22px;
+      margin-top: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section {
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, rgba(15,23,42,0.90), rgba(15,23,42,0.80));
+      border: 1px solid rgba(55,65,81,0.9);
+      box-shadow: 0 18px 60px rgba(0,0,0,0.8);
+      padding: 16px 18px 14px;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+
+    .section h2 {
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      letter-spacing: 0.20em;
+      color: #9ca3ff;
+      margin-bottom: 8px;
+    }
+
+    .section p {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+
+    .section strong {
+      color: #e5e7eb;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: linear-gradient(135deg, rgba(15,23,42,0.75), rgba(15,23,42,0.35));
+      color: var(--text-main);
+    }
+
+    .chip.google {
+      border-color: rgba(56,189,248,0.85);
+      background: radial-gradient(circle at 0 0, rgba(34,211,238,0.22), rgba(15,23,42,0.9));
+    }
+
+    .list {
+      margin: 6px 0 2px;
+      padding-left: 14px;
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .list li {
+      margin-bottom: 4px;
+    }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #6b7280;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    footer a {
+      color: #9ca3ff;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 880px) {
+      .hero,
+      .section-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .shell {
+        padding: 20px 16px 22px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      main {
+        margin: 16px auto 26px;
+        padding: 12px;
+      }
+      .hero-main {
+        padding: 18px 16px 16px;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .badge-cloud {
+        align-self: stretch;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="shell">
+      <!-- Top bar -->
+      <header class="nav">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div>
+            <div class="brand-title">OneTake AI</div>
+            <div style="font-size:0.78rem;color:#6b7280;">Autonomous Video Editing · Singapore</div>
+          </div>
+        </div>
+        <div class="badge-cloud">
+          <span class="badge-pip"></span>
+          <span>Built on Google Cloud · Video + AI + Translation</span>
+        </div>
+      </header>
+
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-main">
+          <div class="hero-kicker">Autonomous video editing agent</div>
+          <h1>
+            Turn raw footage into <span>global-ready video</span> in one click.
+          </h1>
+          <p class="hero-sub">
+            OneTake AI is a B2B SaaS platform for SMBs that automatically edits videos like a human professional:
+            it removes awkward silences, mistakes, and background noise, adds titles and transitions, generates
+            relevant background music, and creates derivative marketing collateral from the content itself.
+          </p>
+          <p class="hero-sub-zh">
+            通过毛玻璃风格的云端工作台，OneTake 将原始视频自动变成专业、多语言的商业演示，无需任何剪辑经验。
+          </p>
+
+          <div class="hero-actions">
+            <a href="https://onetake.work" class="btn btn-primary" target="_blank" rel="noreferrer">
+              <span class="icon">▶</span>
+              <span>Explore the live demo</span>
+            </a>
+            <a href="mailto:sebastien@onetake.work" class="btn btn-ghost">
+              <span class="icon">✉</span>
+              <span>Contact us · sebastien@onetake.work</span>
+            </a>
+          </div>
+
+          <div class="hero-metas">
+            <div class="pill">B2B SaaS · SMB focused</div>
+            <div class="pill">No-code MLOps workflow</div>
+            <div class="pill">Multilingual voice cloning &amp; lip-sync</div>
+          </div>
+        </div>
+
+        <!-- Right side: glass metrics card -->
+        <aside class="hero-side">
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title">Google Cloud integration</div>
+              <div class="dot-row">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot dot-accent"></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Every stage of the OneTake pipeline is powered by Google Cloud services, from ingesting raw assets to
+                delivering localized, production-ready videos worldwide.
+              </p>
+              <div class="metric-row">
+                <div class="metric">
+                  <div class="metric-label">Storage &amp; metadata</div>
+                  <div class="metric-value">Cloud Storage + BigQuery</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">AI &amp; translation</div>
+                  <div class="metric-value">Vertex AI pipelines</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">Serving</div>
+                  <div class="metric-value">GKE / Cloud Run</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title">Security &amp; observability</div>
+              <div class="dot-row">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+              </div>
+            </div>
+            <div class="card-body">
+              <p>
+                Multi-tenant SaaS designed for compliance-conscious teams:
+                <strong>Cloud IAM</strong> and <strong>Cloud KMS</strong> protect data and models, while
+                <strong>Cloud Logging</strong> and <strong>Cloud Monitoring</strong> give full runtime visibility.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Content sections -->
+      <section class="section-row">
+        <article class="section">
+          <h2>How OneTake works</h2>
+          <p class="section-subtitle">From raw footage to finished campaigns, fully autonomous.</p>
+          <p>
+            Creators and teams upload raw recordings to a browser-based studio. OneTake automatically performs
+            <strong>speech analysis, scene detection, silence trimming, error removal, noise reduction, titling, transitions</strong>
+            and <strong>music selection</strong>. The same semantic understanding powers downstream artefacts:
+            summaries, teaser clips, blog posts and social posts, giving SMBs an instant marketing toolkit.
+          </p>
+          <p>
+            For global audiences, OneTake clones the speaker’s voice, translates the script, and applies
+            <strong>frame-level lip-sync</strong> so localized versions feel natural and on-brand, rather than dubbed.
+          </p>
+          <ul class="list">
+            <li>Zero editing expertise required &mdash; one-click professional results</li>
+            <li>Consistent brand-safe output across teams and markets</li>
+            <li>Optimized for sales demos, webinars, training and product walkthroughs</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">Autonomous editing agent</span>
+            <span class="chip">Voice cloning &amp; lip-sync</span>
+            <span class="chip">Marketing collateral generation</span>
+          </div>
+        </article>
+
+        <article class="section">
+          <h2>Google Cloud architecture</h2>
+          <p class="section-subtitle">Designed as a no-infrastructure MLOps layer on top of Google Cloud.</p>
+          <p>
+            OneTake treats Google Cloud as its native execution environment:
+            raw video and audio live in <strong>Cloud Storage</strong>, while descriptive metadata, usage metrics
+            and quality signals are indexed in <strong>BigQuery</strong> for analytics and personalization.
+          </p>
+          <p>
+            AI workflows &mdash; transcription, language detection, translation, voice cloning and video refinement &mdash;
+            run as orchestrated <strong>Vertex AI</strong> pipelines, using a mix of
+            <strong>TensorFlow</strong> and <strong>PyTorch</strong> models on Google’s GPU/TPU-enabled infrastructure.
+            Inference services are deployed to <strong>Cloud Run</strong> or <strong>GKE</strong> for low-latency,
+            autoscaling delivery.
+          </p>
+          <ul class="list">
+            <li><strong>Cloud IAM</strong> for tenant isolation and least-privilege access control</li>
+            <li><strong>Cloud KMS</strong> for key management and encryption at rest / in transit</li>
+            <li><strong>Cloud Logging &amp; Monitoring</strong> for SLOs, alerts, and pipeline health</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip google">Cloud Storage · BigQuery</span>
+            <span class="chip google">Vertex AI · TensorFlow · PyTorch</span>
+            <span class="chip google">Cloud Run · GKE · IAM · KMS</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="section-row" style="margin-top:18px;">
+        <article class="section">
+          <h2>Use cases for Google Cloud customers</h2>
+          <p>
+            OneTake is built for teams that want to standardize how they create and ship video content on Google Cloud:
+            SaaS companies, agencies, online educators, and internal enablement teams can turn recurring recordings into
+            a continuous stream of localized, on-brand media assets.
+          </p>
+          <ul class="list">
+            <li>Founders and sales teams producing product demos and investor updates</li>
+            <li>Marketing teams generating clips, subtitles and campaigns from one master recording</li>
+            <li>Training and support teams localizing tutorials into multiple languages automatically</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">SMB-first · Enterprise-ready</span>
+            <span class="chip">Async video workflows</span>
+            <span class="chip">Works entirely in the browser</span>
+          </div>
+        </article>
+
+        <article class="section">
+          <h2>Why Google Cloud</h2>
+          <p>
+            Building on Google Cloud lets OneTake keep latency low, costs predictable and security strong, while focusing
+            engineering effort on the video experience itself instead of infrastructure.
+          </p>
+          <p>
+            Singapore-based and globally distributed users access the same secure, autoscaling platform. As customers grow,
+            OneTake can rely on Google Cloud regions, GPUs/TPUs and managed services to expand with them while maintaining
+            strict data boundaries.
+          </p>
+          <div class="chip-row">
+            <span class="chip google">Global reach</span>
+            <span class="chip google">Managed AI infrastructure</span>
+            <span class="chip google">Compliance-friendly architecture</span>
+          </div>
+        </article>
+      </section>
+
+      <footer>
+        OneTake AI · Singapore · Built on Google Cloud ·
+        <a href="https://onetake.work" target="_blank" rel="noreferrer">onetake.work</a>
+        · Contact: <a href="mailto:sebastien@onetake.work">sebastien@onetake.work</a>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
